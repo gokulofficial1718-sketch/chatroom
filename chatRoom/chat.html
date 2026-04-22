@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Chatroom</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #1e293b;
+            font-family: system-ui, 'Segoe UI', 'Roboto', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .chat-container {
+            max-width: 750px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: #0f172a;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .chat-header h1 {
+            color: white;
+            font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: -0.2px;
+        }
+
+        .status-badge {
+            background: #2dd4bf20;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            color: #cbd5e1;
+            border: 1px solid #334155;
+        }
+
+        .user-bar {
+            background: #f8fafc;
+            padding: 0.7rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .active-name {
+            background: #eef2ff;
+            padding: 5px 16px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #1e293b;
+        }
+
+        .active-name span {
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .leave-button {
+            background: #e2e8f0;
+            border: none;
+            padding: 5px 16px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: 0.2s;
+        }
+
+        .leave-button:hover {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .messages-area {
+            background: #ffffff;
+            height: 420px;
+            overflow-y: auto;
+            padding: 1.2rem 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .messages-area::-webkit-scrollbar {
+            width: 5px;
+        }
+        .messages-area::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .messages-area::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .message {
+            display: flex;
+            flex-direction: column;
+            max-width: 80%;
+            animation: fadeIn 0.15s ease-out;
+        }
+
+        .message.own {
+            align-items: flex-end;
+            align-self: flex-end;
+        }
+
+        .message.other {
+            align-items: flex-start;
+        }
+
+        .bubble {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .message.own .bubble {
+            background: #3b82f6;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.other .bubble {
+            background: #e2e8f0;
+            color: #0f172a;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-meta {
+            display: flex;
+            gap: 12px;
+            font-size: 0.65rem;
+            margin: 4px 10px 0 10px;
+            color: #64748b;
+        }
+
+        .message.own .message-meta {
+            justify-content: flex-end;
+        }
+
+        .author-name {
+            font-weight: 700;
+            color: #334155;
+        }
+
+        .system-message {
+            text-align: center;
+            font-size: 0.7rem;
+            background: #f1f5f9;
+            padding: 5px 12px;
+            border-radius: 30px;
+            color: #475569;
+            width: fit-content;
+            margin: 5px auto;
+            max-width: 85%;
+        }
+
+        .input-row {
+            background: #f8fafc;
+            padding: 1rem 1.2rem 1.2rem;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        #messageInput {
+            flex: 1;
+            padding: 10px 18px;
+            border: 1px solid #cbd5e1;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            outline: none;
+            font-family: inherit;
+        }
+
+        #messageInput:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px #3b82f630;
+        }
+
+        #sendBtn {
+            background: #0f172a;
+            border: none;
+            color: white;
+            padding: 8px 22px;
+            border-radius: 60px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        #sendBtn:hover {
+            background: #2563eb;
+        }
+
+        .clear-btn {
+            background: transparent;
+            border: 1px solid #cbd5e1;
+            padding: 8px 18px;
+            border-radius: 60px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .clear-btn:hover {
+            background: #fee2e2;
+            border-color: #ef4444;
+            color: #b91c1c;
+        }
+
+        footer {
+            font-size: 0.65rem;
+            text-align: center;
+            padding: 10px;
+            background: #f1f5f9;
+            color: #64748b;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 550px) {
+            .message {
+                max-width: 95%;
+            }
+            .input-row {
+                flex-direction: column;
+            }
+            .chat-container {
+                border-radius: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1>Simple Chatroom</h1>
+            <div class="status-badge">live</div>
+        </div>
+        <div class="user-bar">
+            <div class="active-name">Chatting as: <span id="currentUserName">---</span></div>
+            <button id="exitRoomBtn" class="leave-button">Exit room</button>
+        </div>
+
+        <div class="messages-area" id="messagesContainer">
+            <div class="system-message">Welcome. Type a message to start.</div>
+        </div>
+
+        <div class="input-row">
+            <input type="text" id="messageInput" placeholder="Type your message here" autocomplete="off">
+            <button id="sendBtn">Send</button>
+            <button id="clearMessagesBtn" class="clear-btn">Clear chat</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ----- DOM elements -----
+            const currentUserNameSpan = document.getElementById('currentUserName');
+            const exitRoomBtn = document.getElementById('exitRoomBtn');
+            const messagesContainer = document.getElementById('messagesContainer');
+            const messageInput = document.getElementById('messageInput');
+            const sendBtn = document.getElementById('sendBtn');
+            const clearMessagesBtn = document.getElementById('clearMessagesBtn');
+
+            // ----- State -----
+            let currentUser = {
+                name: '',
+                id: ''
+            };
+
+            let messagesArray = [];
+            const STORAGE_KEY = 'simple_chatroom_data';
+
+            // Helper: generate unique id for this session
+            function generateUserId() {
+                return 'user_' + Date.now() + '_' + Math.random().toString(36).substring(2, 8);
+            }
+
+            // Get user name from sessionStorage (set by entry page)
+            function getUserNameFromEntry() {
+                const name = sessionStorage.getItem('chat_user_name');
+                if (name && name.trim() !== '') {
+                    return name.trim();
+                }
+                return null;
+            }
+
+            // Redirect to entry page if no name found
+            function checkAuth() {
+                const userName = getUserNameFromEntry();
+                if (!userName) {
+                    window.location.href = 'index.html';
+                    return false;
+                }
+                currentUser.name = userName;
+                currentUser.id = generateUserId();
+                currentUserNameSpan.innerText = currentUser.name;
+                return true;
+            }
+
+            // ----- Message Storage Helpers -----
+            function loadMessages() {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                if (stored) {
+                    try {
+                        const parsed = JSON.parse(stored);
+                        if (Array.isArray(parsed)) {
+                            messagesArray = parsed;
+                        } else {
+                            messagesArray = [];
+                        }
+                    } catch(e) {
+                        messagesArray = [];
+                    }
+                } else {
+                    messagesArray = [];
+                    addSystemMessage('Chat started. Say hello!');
+                }
+                messagesArray = messagesArray.filter(m => m && typeof m.text === 'string');
+                renderMessages();
+            }
+
+            function saveMessages() {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(messagesArray));
+            }
+
+            function addMessage(text, author, authorId) {
+                if (!text || text.trim() === '') return false;
+                const newMsg = {
+                    id: Date.now() + '_' + Math.random().toString(36).substring(2, 6),
+                    text: text.trim(),
+                    author: author,
+                    authorId: authorId,
+                    timestamp: Date.now(),
+                    isSystem: false
+                };
+                messagesArray.push(newMsg);
+                if (messagesArray.length > 300) {
+                    messagesArray = messagesArray.slice(-280);
+                }
+                saveMessages();
+                renderMessages();
+                scrollToBottom();
+                return true;
+            }
+
+            function addSystemMessage(text) {
+                const sysMsg = {
+                    id: 'sys_' + Date.now() + '_' + Math.random().toString(36).substring(2, 5),
+                    text: text.trim(),
+                    author: 'system',
+                    authorId: 'system',
+                    timestamp: Date.now(),
+                    isSystem: true
+                };
+                messagesArray.push(sysMsg);
+                if (messagesArray.length > 300) messagesArray = messagesArray.slice(-280);
+                saveMessages();
+                renderMessages();
+                scrollToBottom();
+            }
+
+            function renderMessages() {
+                if (!messagesContainer) return;
+                messagesContainer.innerHTML = '';
+
+                if (messagesArray.length === 0) {
+                    const emptyDiv = document.createElement('div');
+                    emptyDiv.className = 'system-message';
+                    emptyDiv.innerText = 'No messages yet. Start the conversation.';
+                    messagesContainer.appendChild(emptyDiv);
+                    return;
+                }
+
+                messagesArray.forEach(msg => {
+                    if (msg.author === 'system' || msg.isSystem === true) {
+                        const sysDiv = document.createElement('div');
+                        sysDiv.className = 'system-message';
+                        sysDiv.innerText = msg.text;
+                        messagesContainer.appendChild(sysDiv);
+                        return;
+                    }
+
+                    const isOwn = (msg.authorId === currentUser.id);
+                    const messageDiv = document.createElement('div');
+                    messageDiv.className = `message ${isOwn ? 'own' : 'other'}`;
+
+                    const bubble = document.createElement('div');
+                    bubble.className = 'bubble';
+                    bubble.innerText = msg.text;
+
+                    const metaDiv = document.createElement('div');
+                    metaDiv.className = 'message-meta';
+                    
+                    const nameSpan = document.createElement('span');
+                    nameSpan.className = 'author-name';
+                    nameSpan.innerText = msg.author;
+                    
+                    const timeSpan = document.createElement('span');
+                    timeSpan.className = 'timestamp';
+                    timeSpan.innerText = formatTime(msg.timestamp);
+                    
+                    metaDiv.appendChild(nameSpan);
+                    metaDiv.appendChild(timeSpan);
+                    
+                    messageDiv.appendChild(bubble);
+                    messageDiv.appendChild(metaDiv);
+                    messagesContainer.appendChild(messageDiv);
+                });
+                scrollToBottom();
+            }
+
+            function formatTime(timestamp) {
+                if (!timestamp) return '';
+                const date = new Date(timestamp);
+                return date.toLocaleTimeString([], { hour: '2-digit', minute:'2-digit' });
+            }
+
+            function scrollToBottom() {
+                if (messagesContainer) {
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                }
+            }
+
+            // ----- Chat actions -----
+            function sendMessage() {
+                let text = messageInput.value;
+                if (!text || text.trim() === '') return;
+                addMessage(text, currentUser.name, currentUser.id);
+                messageInput.value = '';
+                messageInput.focus();
+            }
+
+            function clearChatHistory() {
+                if (confirm('Clear all messages? This action is permanent.')) {
+                    messagesArray = [];
+                    saveMessages();
+                    addSystemMessage('Chat history cleared by ' + currentUser.name);
+                }
+            }
+
+            function exitRoom() {
+                if (currentUser.name) {
+                    addSystemMessage(currentUser.name + ' left the room.');
+                }
+                // Clear session storage
+                sessionStorage.removeItem('chat_user_name');
+                // Redirect to entry page
+                window.location.href = 'index.html';
+            }
+
+            // ----- Cross-tab synchronization -----
+            function syncFromOtherTabs() {
+                window.addEventListener('storage', (e) => {
+                    if (e.key === STORAGE_KEY) {
+                        const updated = localStorage.getItem(STORAGE_KEY);
+                        if (updated) {
+                            try {
+                                const parsed = JSON.parse(updated);
+                                if (Array.isArray(parsed)) {
+                                    messagesArray = parsed;
+                                    renderMessages();
+                                }
+                            } catch(e) {}
+                        }
+                    }
+                });
+            }
+
+            // ----- Event binding -----
+            function bindEvents() {
+                exitRoomBtn.addEventListener('click', exitRoom);
+                sendBtn.addEventListener('click', sendMessage);
+                messageInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        sendMessage();
+                    }
+                });
+                clearMessagesBtn.addEventListener('click', clearChatHistory);
+            }
+
+            // Handle page refresh or direct access
+            function init() {
+                if (!checkAuth()) {
+                    return;
+                }
+                bindEvents();
+                syncFromOtherTabs();
+                loadMessages();
+                // Add join notification
+                addSystemMessage(currentUser.name + ' joined the room.');
+                messageInput.focus();
+            }
+
+            init();
+        })();
+    </script>
+</body>
+</html>

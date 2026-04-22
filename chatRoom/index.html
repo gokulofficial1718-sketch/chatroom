@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enter Chatroom</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #1e293b;
+            font-family: system-ui, 'Segoe UI', 'Roboto', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .entry-container {
+            max-width: 450px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .entry-card {
+            padding: 2.5rem 2rem;
+            text-align: center;
+        }
+
+        .entry-card h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.3px;
+        }
+
+        .entry-card p {
+            color: #475569;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.8rem;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .name-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 60px;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.2s;
+            background: white;
+        }
+
+        .name-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+        }
+
+        .enter-button {
+            background: #0f172a;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            width: 100%;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .enter-button:hover {
+            background: #2563eb;
+            transform: scale(0.98);
+        }
+
+        .error-message {
+            color: #dc2626;
+            font-size: 0.75rem;
+            margin-top: 0.5rem;
+            min-height: 1.5rem;
+        }
+
+        .footer-note {
+            margin-top: 24px;
+            font-size: 0.7rem;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+    <div class="entry-container">
+        <div class="entry-card">
+            <h2>Chat Room</h2>
+            <p>Enter your name to join the conversation</p>
+            <div class="input-group">
+                <label>Your name</label>
+                <input type="text" id="userNameInput" class="name-input" placeholder="Enter your name" maxlength="20" autocomplete="off">
+            </div>
+            <button id="joinChatBtn" class="enter-button">Join Chat</button>
+            <div id="nameError" class="error-message"></div>
+
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const userNameInput = document.getElementById('userNameInput');
+            const joinBtn = document.getElementById('joinChatBtn');
+            const nameErrorSpan = document.getElementById('nameError');
+
+            function joinChat() {
+                let rawName = userNameInput.value.trim();
+                
+                if (rawName === "") {
+                    nameErrorSpan.innerText = "Please enter a name.";
+                    return false;
+                }
+                
+                if (rawName.length > 20) {
+                    rawName = rawName.slice(0, 20);
+                }
+                
+                // simple sanitization: avoid html tags
+                if (/[<>]/g.test(rawName)) {
+                    nameErrorSpan.innerText = "Name cannot contain < or > characters.";
+                    return false;
+                }
+                
+                // Save name to sessionStorage so chat page can read it
+                sessionStorage.setItem('chat_user_name', rawName);
+                
+                // Redirect to chat page
+                window.location.href = 'chat.html';
+                return true;
+            }
+
+            joinBtn.addEventListener('click', joinChat);
+            
+            userNameInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    joinChat();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
